@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>R2FEL HamLog 1.0.121-t60 — тест для R7TW</title>
+<title>R2FEL HamLog 1.0.121-t61 — тест для R7TW</title>
 <style>
   body { margin:0; background:#1c1b19; color:#e8e4dc; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:720px; margin:0 auto; padding:36px 20px 70px; }
@@ -24,15 +24,15 @@
 </head>
 <body>
 <main>
-  <h1>1.0.121-t60 — сборка для проверки</h1>
+  <h1>1.0.121-t61 — сборка для проверки</h1>
   <p class="sub">Виктор, R7TW · FTdx3000 · 28.11.2026 · страница нигде не ссылается</p>
 
   <div class="card">
     <h2>Скачать</h2>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t60/R2FEL-LOG-Setup-1.0.121-t60.exe">
-      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t60.exe</span></a>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t60/R2FEL-LOG-Setup-1.0.121-t60-Windows7-8.exe">
-      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t60-Windows7-8.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t61/R2FEL-LOG-Setup-1.0.121-t61.exe">
+      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t61.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t61/R2FEL-LOG-Setup-1.0.121-t61-Windows7-8.exe">
+      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t61-Windows7-8.exe</span></a>
     <p class="note">Ставится поверх прежней версии, журнал и настройки сохраняются.</p>
   </div>
 
@@ -64,6 +64,16 @@
        <code>RM5000</code> вперемешку.</p>
     <p><b>Что изменилось:</b> показывается наибольшее значение за последние секунды и только
        потом стрелка плавно падает — как на самом трансивере.</p>
+  </div>
+
+  <div class="card ok">
+    <h2>Меньше вопросов трансиверу во время передачи</h2>
+    <p>По вашему журналу видно: за пятисекундную передачу уходило шесть вопросов CAT, и они
+       совпадали по времени с отставаниями ключа. Теперь во время передачи показания
+       спрашиваются раз в 1,2 с вместо 0,7 и без переспроса нуля. Показания не пропадут —
+       их держит удержание пика.</p>
+    <p class="note">Что сравнить: сколько раз за вечер появится строка <code>CW timing:</code>.
+       В прошлой сборке было <b>4 отставания на 29 передач</b> (до 151 мс).</p>
   </div>
 
   <div class="card ok">
