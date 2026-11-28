@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>R2FEL HamLog 1.0.121-t57 — тест для R7TW</title>
+<title>R2FEL HamLog 1.0.121-t60 — тест для R7TW</title>
 <style>
   body { margin:0; background:#1c1b19; color:#e8e4dc; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:720px; margin:0 auto; padding:36px 20px 70px; }
@@ -24,15 +24,15 @@
 </head>
 <body>
 <main>
-  <h1>1.0.121-t57 — сборка для проверки</h1>
+  <h1>1.0.121-t60 — сборка для проверки</h1>
   <p class="sub">Виктор, R7TW · FTdx3000 · 28.11.2026 · страница нигде не ссылается</p>
 
   <div class="card">
     <h2>Скачать</h2>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t57/R2FEL-LOG-Setup-1.0.121-t57.exe">
-      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t57.exe</span></a>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t57/R2FEL-LOG-Setup-1.0.121-t57-Windows7-8.exe">
-      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t57-Windows7-8.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t60/R2FEL-LOG-Setup-1.0.121-t60.exe">
+      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t60.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t60/R2FEL-LOG-Setup-1.0.121-t60-Windows7-8.exe">
+      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t60-Windows7-8.exe</span></a>
     <p class="note">Ставится поверх прежней версии, журнал и настройки сохраняются.</p>
   </div>
 
@@ -48,12 +48,36 @@
   </div>
 
   <div class="card ok">
+    <h2>Показания в передаче теперь видны в журнале</h2>
+    <p>По вашему журналу видно: КСВ и ALC приходят, в том числе в передаче
+       (<code>RM4160</code>, <code>RM4173</code>), мощность — <code>RM5037</code>. Записи мешал
+       лимит: первые сорок обменов пришлись на приём, где всё нулевое.</p>
+    <p>Теперь ненулевой ответ пишется всегда; ноль в передаче переспрашивается (мог попасть
+       в паузу между знаками); появилась строка <code>CW timing:</code> — по ней видно, было ли
+       отставание ключа на самом деле.</p>
+  </div>
+
+  <div class="card ok">
     <h2>Мощность дёргалась</h2>
     <p>В телеграфе несущая включается и выключается между знаками, и отсчёт попадал то в знак,
        то в паузу — отсюда прыжки. В вашем журнале это видно: <code>RM5155</code> и
        <code>RM5000</code> вперемешку.</p>
     <p><b>Что изменилось:</b> показывается наибольшее значение за последние секунды и только
        потом стрелка плавно падает — как на самом трансивере.</p>
+  </div>
+
+  <div class="card ok">
+    <h2>Макросы телеграфа — можно менять</h2>
+    <p>Текст кнопок теперь правится: <b>⚙ → «Трансивер (CAT)» → блок МАКРОСЫ CW</b>. Пять строк:
+       CQ, ответ рапортом, прощание, <code>QRZ?</code> и <code>?</code>. В тексте
+       <code>{CALL}</code> — ваш позывной, <code>{THEIRCALL}</code> — позывной из формы.
+       У «TU+LOG» галочка «записать связь», внизу «СБРОСИТЬ К ЗАВОДСКИМ».</p>
+    <p>Заводские тексты уже без повторов: <code>CQ CQ DE {CALL} K</code>,
+       <code>{THEIRCALL} 5NN</code>, <code>TU DE {CALL} K</code>, <code>QRZ? DE {CALL} K</code>,
+       <code>{THEIRCALL}?</code>. Нужно без «K» — сотрите её в поле. <b>Пустое поле — кнопки нет:</b>
+       можно оставить две-три кнопки вместо пяти.</p>
+    <p class="note">Одной кнопкой «по кругу» не стал делать: в телеграфе такая кнопка не знает,
+       ответили вам или нет, и через цикл передаст 5NN тому, кто ещё не назвался.</p>
   </div>
 
   <div class="card ok">
