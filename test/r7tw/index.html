@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>R2FEL HamLog 1.0.121-t61 — тест для R7TW</title>
+<title>R2FEL HamLog 1.0.121-t62 — тест для R7TW</title>
 <style>
   body { margin:0; background:#1c1b19; color:#e8e4dc; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:720px; margin:0 auto; padding:36px 20px 70px; }
@@ -24,15 +24,15 @@
 </head>
 <body>
 <main>
-  <h1>1.0.121-t61 — сборка для проверки</h1>
+  <h1>1.0.121-t62 — сборка для проверки</h1>
   <p class="sub">Виктор, R7TW · FTdx3000 · 28.11.2026 · страница нигде не ссылается</p>
 
   <div class="card">
     <h2>Скачать</h2>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t61/R2FEL-LOG-Setup-1.0.121-t61.exe">
-      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t61.exe</span></a>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t61/R2FEL-LOG-Setup-1.0.121-t61-Windows7-8.exe">
-      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t61-Windows7-8.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t62/R2FEL-LOG-Setup-1.0.121-t62.exe">
+      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t62.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t62/R2FEL-LOG-Setup-1.0.121-t62-Windows7-8.exe">
+      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t62-Windows7-8.exe</span></a>
     <p class="note">Ставится поверх прежней версии, журнал и настройки сохраняются.</p>
   </div>
 
@@ -64,6 +64,25 @@
        <code>RM5000</code> вперемешку.</p>
     <p><b>Что изменилось:</b> показывается наибольшее значение за последние секунды и только
        потом стрелка плавно падает — как на самом трансивере.</p>
+  </div>
+
+  <div class="card ok">
+    <h2>Клавиши F1…F5 и скорость под рукой</h2>
+    <p>У кнопок макросов теперь есть клавиши — они подписаны на самих кнопках:
+       <b>F1</b> CQ, <b>F2</b> 5NN, <b>F3</b> TU+LOG, <b>F4</b> QRZ?, <b>F5</b> ?. Работают, когда строка
+       передачи видна и не открыты настройки или справка. Справка переехала на <b>Ctrl+F1</b>
+       (и осталась в меню ⚙).</p>
+    <p>Скорость передачи — тут же, в строке: <b>«WPM − 40 +»</b>, шаг 2, от 5 до 50. Это то же
+       значение, что в настройках ключа, — можно отвечать на скорости, на которой зовут.</p>
+  </div>
+
+  <div class="card ok">
+    <h2>Зеркало журнала больше не мешает ключу</h2>
+    <p>По вашему журналу крупные отставания (163, 75 и 63 мс) приходились ровно на копирование
+       журнала: при 21 000 связей оно шло каждые 20 секунд и занимало 3,7–5,2 с. Теперь во время
+       передачи копия откладывается, а для больших журналов делается не чаще раза в минуту.</p>
+    <p class="note">Что сравнить: сколько раз за вечер появится строка <code>CW timing:</code>.
+       В прошлой сборке было 16 из 35 передач, из них три крупных.</p>
   </div>
 
   <div class="card ok">
