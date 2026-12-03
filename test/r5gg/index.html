@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>R2FEL HamLog 1.0.123-t132 — тест для R5GG</title>
+<title>R2FEL HamLog 1.0.123-t133 — тест для R5GG</title>
 <style>
   body { margin:0; background:#1c1b19; color:#e8e4dc; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:720px; margin:0 auto; padding:36px 20px 70px; }
@@ -25,20 +25,38 @@
 </head>
 <body>
 <main>
-  <h1>1.0.123-t132 — сборка для проверки</h1>
+  <h1>1.0.123-t133 — сборка для проверки</h1>
   <p class="sub">Юрий, R5GG · 03.12.2026 · страница нигде не ссылается</p>
 
   <div class="card">
     <h2>Скачать</h2>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t132/R2FEL-LOG-Setup-1.0.123-t132.exe">
-      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.123-t132.exe</span></a>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t132/R2FEL-LOG-Setup-1.0.123-t132-Windows7-8.exe">
-      Windows 7 и 8, и 32-бита <span>R2FEL-LOG-Setup-1.0.123-t132-Windows7-8.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t133/R2FEL-LOG-Setup-1.0.123-t133.exe">
+      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.123-t133.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t133/R2FEL-LOG-Setup-1.0.123-t133-Windows7-8.exe">
+      Windows 7 и 8, и 32-бита <span>R2FEL-LOG-Setup-1.0.123-t133-Windows7-8.exe</span></a>
     <p class="note">Ставится поверх вашей сборки, журнал и настройки сохраняются.</p>
   </div>
 
   <div class="card">
-    <h2>Что нового — по вашему письму</h2>
+    <h2>Что нового в этой сборке (после t132)</h2>
+    <p><b>Правка вида на HAMLOG.</b> В t132 при пропаже сети программа считала это отказом,
+      снимала отметку и заливала связь заново — отсюда вторая запись с другим видом. Теперь
+      отказом считается только прямой отказ HAMLOG; если сеть пропала, отметка остаётся, а
+      правка повторяется сама (через минуту, 5 и 15). Проверено: при выключенной сети отметка
+      остаётся и правка стоит в очереди.</p>
+    <p><b>Club Log больше не ставит «подтверждено» по совпадению.</b> Их ответ на запрос
+      совпадений не содержит ни одной отметки QSL — только позывной, дату, диапазон и вид.
+      Поэтому кубок C по совпадениям больше не ставится; программа говорит, сколько совпадений
+      нашла. Старые ложные отметки снимаются кнопкой «СНЯТЬ ОТМЕТКИ C» там же. Заодно исправлено
+      чтение даты связи из их ответа (поле <code>qsodate</code>) — раньше дата не читалась вовсе.</p>
+    <p><b>Задержка при наборе локатора и позывного.</b> Карточка корреспондента перерисовывалась
+      на каждую букву — на журнале в 49 тысяч это десятки миллисекунд на клавишу. Теперь
+      перерисовка откладывается на 160 мс: набор идёт без задержки, а карточка обновляется,
+      когда клавиши перестали стучать. Замер: было 22–46 мс на букву, стало 0.</p>
+  </div>
+
+  <div class="card">
+    <h2>Что было в t132 — по вашему письму</h2>
 
     <p><b>1. Зависания больше не должно быть.</b> Нашлось по вашему журналу отладки: после
       <b>каждой</b> правки программа заново собирала зеркало всего журнала — 49 335 связей.
