@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>R2FEL HamLog 1.0.121-t49 — тест для R5GG</title>
+<title>R2FEL HamLog 1.0.123-t131 — тест для R5GG</title>
 <style>
   body { margin:0; background:#1c1b19; color:#e8e4dc; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:720px; margin:0 auto; padding:36px 20px 70px; }
@@ -18,43 +18,53 @@
   ol li { margin:8px 0; }
   code { background:#14130f; border:1px solid #443f37; border-radius:5px; padding:1px 5px; font-size:14px; }
   .note { color:#9c9587; font-size:14px; }
+  .btn { display:inline-block; background:#14130f; border:1px solid #443f37; border-radius:8px;
+    padding:10px 14px; margin:4px 8px 0 0; font-weight:700; font-size:14px; letter-spacing:.04em; color:#e8a23d; }
+  .btn small { display:block; font-weight:400; font-size:12px; color:#9c9587; letter-spacing:0; margin-top:2px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>1.0.121-t49 — сборка для проверки</h1>
-  <p class="sub">Юрий, R5GG · 27.11.2026 · страница нигде не ссылается</p>
+  <h1>1.0.123-t131 — сборка для проверки</h1>
+  <p class="sub">Юрий, R5GG · 03.12.2026 · страница нигде не ссылается</p>
 
   <div class="card">
     <h2>Скачать</h2>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t49/R2FEL-LOG-Setup-1.0.121-t49.exe">
-      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.121-t49.exe</span></a>
-    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.121-t49/R2FEL-LOG-Setup-1.0.121-t49-Windows7-8.exe">
-      Windows 7 и 8 <span>R2FEL-LOG-Setup-1.0.121-t49-Windows7-8.exe</span></a>
-    <p class="note">Ставится поверх прежней версии, журнал и настройки сохраняются.</p>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t131/R2FEL-LOG-Setup-1.0.123-t131.exe">
+      Windows 10 и 11 <span>R2FEL-LOG-Setup-1.0.123-t131.exe</span></a>
+    <a class="dl" href="https://github.com/r2fel/hamlog/releases/download/v1.0.123-t131/R2FEL-LOG-Setup-1.0.123-t131-Windows7-8.exe">
+      Windows 7 и 8, и 32-бита <span>R2FEL-LOG-Setup-1.0.123-t131-Windows7-8.exe</span></a>
+    <p class="note">Ставится поверх 1.0.123, журнал и настройки сохраняются.</p>
   </div>
 
   <div class="card">
     <h2>Что нового</h2>
-    <ol>
-      <li><b>Проверка подтверждений с даты.</b> ✈ → «Отправить и проверить» → поле «Проверять подтверждения с даты».
-        Пусто — как раньше, только новое с прошлой проверки. Поставили дату — LoTW, eQSL и HAMLOG спрашиваются заново с неё.
-        Кнопки «СЕГОДНЯ» и «ОЧИСТИТЬ» рядом, под полем видно, когда каждый ресурс проверялся в последний раз.</li>
-      <li><b>Club Log: теперь видно, почему не уходит.</b> В журнал программы пишется всё: есть ли токен, какой позывной выбран,
-        с какой даты, сколько связей ждёт отправки и сколько неотправленных в журнале. Если отправлять нечего — так и скажет,
-        а не промолчит.</li>
-      <li><b>Показания трансивера под S-метром:</b> мощность, КСВ и ALC отдельными строками. Отдельное окно «Пульт» убрано.</li>
-    </ol>
+    <p><b>Кнопка отправки теперь говорит, сколько уйдёт за это нажатие.</b></p>
+    <p>Было: <span class="btn">ОТПРАВИТЬ · 48968 QSO</span></p>
+    <p>Стало: <span class="btn">ОТПРАВИТЬ · 3412 из 48968</span></p>
+    <p>Первое число — сколько связей уйдёт сейчас, второе — сколько останется ждать.
+      Если нажатие забирает всё, что ждёт, число одно, как раньше: <span class="btn">ОТПРАВИТЬ · 250 QSO</span>.
+      Пустая очередь — <span class="btn">ОТПРАВИТЬ · 0 QSO</span>, кнопка неактивна.</p>
+    <p class="note">Первое число меньше очереди из-за службы, которая берёт не всё сразу: HRDLog принимает
+      по 200 связей за нажатие. Числа меняются вместе с переключателем ВСЁ / ПО ДАТЕ / ОТМЕЧЕННЫЕ и с
+      выключенными службами.</p>
   </div>
 
   <div class="card">
     <h2>Что проверить и прислать</h2>
     <ol>
-      <li>✈ → поставить дату (например, 01.11.2026) → «ПРОВЕРИТЬ ПОДТВЕРЖДЕНИЯ». Сказать: быстрее ли стало и не было ли ошибок.</li>
-      <li>Отправить одну связь на Club Log и прислать строку из журнала, которая начинается с <code>[clublog]</code>.</li>
-      <li>Если трансивер подключён — посмотреть, появились ли под S-метром мощность и КСВ.</li>
+      <li>Открыть ✈ → «Отправить и проверить». Посмотреть на кнопку внизу: два числа или одно?</li>
+      <li>Выключить одну службу (например, HRDLog) — число должно измениться, ничего не нажимая.</li>
+      <li>Переключить ВСЁ → ПО ДАТЕ с отрезком дат — число должно уменьшиться.</li>
+      <li>Прислать снимок кнопки и, если что-то не сходится, строку из журнала: ⚙ → «Обслуживание журнала» → «Сохранить отчёт».</li>
     </ol>
-    <p class="note">Журнал отладки: ⚙ → «Обслуживание журнала» → «Сохранить отчёт».</p>
+    <p class="note">Журнал отладки: ⚙ → «Обслуживание журнала» → «Сохранить отчёт», файл приложить к письму.</p>
+  </div>
+
+  <div class="card">
+    <h2>Что не входит</h2>
+    <p class="note">Всё остальное — как в 1.0.123. Это одна правка кнопки, ничего другого не трогали.
+      Когда проверите и напишете, страница и сборка удаляются, правка войдёт в общий выпуск.</p>
   </div>
 </main>
 </body>
