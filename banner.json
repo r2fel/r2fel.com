@@ -1,0 +1,4 @@
+{
+  "phone": { "on": false, "video": "", "image": "", "link": "", "seconds": 5, "skipAfter": 3 },
+  "desktop": { "on": false, "video": "", "image": "", "link": "", "seconds": 5, "skipAfter": 3 }
+}
