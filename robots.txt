@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /test/
 
 Sitemap: https://r2fel.com/sitemap.xml
