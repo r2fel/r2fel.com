@@ -69,6 +69,19 @@
   #stats-frame { width:100%; min-height:760px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
   pre.json { background:var(--raised); border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto;
     font:13px/1.5 ui-monospace, Menlo, monospace; color:var(--text); max-height:520px; }
+
+  .ad-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .ad-card h2 { margin-bottom: 6px; }
+  .ad-card .sub { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
+  .ad-card .preview { margin: 10px 0 4px; }
+  .ad-card .preview:empty { display: none; }
+  .ad-card .file { margin-top: 10px; }
+  .ad-card .row { margin-top: 10px; }
+  .ad-card .row > div { flex: 1 1 150px; }
+  .ad-card .check { margin-top: 10px; }
+  .ad-card .msg { margin-top: 10px; }
+  .token-note { font-size: 13px; color: var(--dim); }
+  details > ol { font-size: 13px; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -103,12 +116,40 @@
 
   <div id="tab-ads" hidden>
     <h1>Объявления при запуске</h1>
-    <p class="dim">Объявление, которое видят все при открытии программы. Настройки лежат в файле
-      <code>banner.json</code> в репозитории сайта; картинки и видео — в папке <code>ads/</code>.
-      Здесь — только просмотр: правка идёт через репозиторий, чтобы ничего не держать на стороннем хостинге.</p>
-    <section><pre class="json" id="ads-json">Загружаю…</pre></section>
-    <div class="row"><button id="ads-reload" type="button">Обновить</button>
-      <a href="https://github.com/r2fel/r2fel.com/blob/main/banner.json" target="_blank" rel="noopener">Открыть banner.json на GitHub ↗</a></div>
+    <p class="dim">Выберите «Телефон» или «Компьютер», загрузите видео или картинку,
+      задайте секунды и ссылку. Публикация идёт прямо в репозиторий сайта — без PHP
+      и без стороннего хостинга.</p>
+
+    <section id="gh-auth">
+      <h2>Доступ к GitHub</h2>
+      <p class="dim">Нужен fine-grained token с доступом только к <code>r2fel/r2fel.com</code>
+        и правом <b>Contents: Read and write</b>. Токен хранится только в этом браузере
+        (localStorage) и на сайт не попадает.</p>
+      <label for="gh-token">Токен GitHub</label>
+      <input id="gh-token" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…">
+      <div class="row" style="margin-top:10px">
+        <button id="gh-save" class="go" type="button">Сохранить токен</button>
+        <button id="gh-check" type="button">Проверить</button>
+        <button id="gh-forget" class="off" type="button">Забыть</button>
+      </div>
+      <p class="msg" id="gh-msg" hidden></p>
+      <details><summary>Какой именно токен</summary>
+        <ol>
+          <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+          <li>Repository access: Only select repositories → <code>r2fel/r2fel.com</code>.</li>
+          <li>Permissions → Repository permissions → Contents: <b>Read and write</b>. Больше ничего не нужно.</li>
+          <li>Скопируйте токен сюда и нажмите «Сохранить токен».</li>
+        </ol>
+        <p class="token-note"><a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Создать fine-grained token ↗</a></p>
+        <p class="token-note">Токен даёт доступ только к файлам сайта. Он не даёт доступ к исходникам
+          программы и не публикуется.</p>
+      </details>
+    </section>
+
+    <div id="ads-editor"></div>
+    <p class="dim" id="ads-hint" hidden>Без токена доступен только просмотр текущего
+      <code>banner.json</code>. Вставьте токен выше, чтобы менять объявления.</p>
+    <details><summary>Текущий banner.json</summary><pre class="json" id="ads-json">Загружаю…</pre></details>
   </div>
 </main>
 <script>
@@ -144,7 +185,7 @@
       $('tab-btn-' + k).setAttribute('aria-selected', k === name);
     });
     try { localStorage.setItem('r2fel-admin-tab', name); } catch (e) {}
-    if (name === 'ads') adsLoad();
+    if (name === 'ads') adsStart();
     if (name === 'stats') statsStart();
   }
   $('tab-btn-stats').onclick = function () { showTab('stats'); };
@@ -186,13 +227,214 @@
     if (good(u)) { $('stats-frame').setAttribute('src', u); }
   };
 
-  // ---- the banner: read-only, from the repository
-  function adsLoad() {
-    fetch('../banner.json', { cache: 'no-store' }).then(function (r) { return r.text(); })
-      .then(function (t) { try { $('ads-json').textContent = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { $('ads-json').textContent = t; } })
-      .catch(function () { $('ads-json').textContent = 'banner.json не читается.'; });
+  // ---- the banner: editor through the GitHub Contents API
+  var TOKEN_KEY = 'r2fel-gh-token';
+  var REPO = 'r2fel/r2fel.com';
+  var BRANCH = 'main';
+  var FILE_MAX = 25 * 1024 * 1024;
+  var SITE = 'https://r2fel.com/';
+
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  function b64(str) {
+    var bytes = new TextEncoder().encode(str), s = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
   }
-  $('ads-reload').onclick = adsLoad;
+  function unb64(str) {
+    var bin = atob(String(str || '').replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function gh(path, opt) {
+    var t = token();
+    if (!t) return Promise.reject(new Error('нет токена'));
+    opt = opt || {};
+    var headers = { 'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (opt.body) headers['Content-Type'] = 'application/json';
+    return fetch('https://api.github.com/repos/' + REPO + path, {
+      method: opt.method || 'GET', headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var data = null; try { data = JSON.parse(text); } catch (e) {}
+        if (!r.ok) throw new Error((data && data.message) || ('GitHub ответил кодом ' + r.status));
+        return data;
+      });
+    });
+  }
+  function splitCfg(c) {
+    if (!c) c = {};
+    if (c.phone || c.desktop) return { phone: c.phone || {}, desktop: c.desktop || {} };
+    return { phone: c, desktop: c };
+  }
+  function normalize(c) {
+    var d = { on: false, video: '', image: '', link: '', seconds: 5, skipAfter: 3, skippable: true };
+    return Object.assign({}, d, c || {});
+  }
+  function msg(card, text, bad) {
+    var m = card.querySelector('[data-msg]'); if (!m) return;
+    m.hidden = !text; m.textContent = text || '';
+    m.className = 'msg' + (text ? (bad ? ' bad' : ' ok') : '');
+  }
+  function say(text, bad) {
+    var m = $('gh-msg'); m.hidden = !text; m.textContent = text || '';
+    m.className = 'msg' + (text ? (bad ? ' bad' : ' ok') : '');
+  }
+  function previewHtml(k, c) {
+    var u = c.video || c.image || '';
+    if (!u) return '';
+    var isVideo = !!c.video;
+    return isVideo
+      ? '<video controls muted preload="metadata" src="' + u.replace(/"/g, '&quot;') + '"></video>'
+      : '<img class="pv" src="' + u.replace(/"/g, '&quot;') + '" alt="">';
+  }
+  function cardHtml(k, c) {
+    var isPhone = k === 'phone';
+    return '<section class="ad-card" data-dev="' + k + '">' +
+      '<div class="state"><span class="lamp ' + (c.on && (c.video || c.image) ? 'on' : '') + '"></span>' +
+      '<span class="big">' + (isPhone ? 'Телефон' : 'Компьютер') + '</span>' +
+      '<button type="button" data-act="toggle">' + (c.on ? 'Выключить' : 'Включить') + '</button></div>' +
+      '<p class="sub">' + (isPhone ? 'iPhone и Android' : 'Mac и Windows') + ' · ' +
+      (isPhone ? '1080×1920, вертикальное 9:16' : '1920×1080, горизонтальное 16:9') + ' · до 25 МБ</p>' +
+      '<div class="preview">' + previewHtml(k, c) + '</div>' +
+      '<label class="file">Выбрать видео или картинку<input type="file" data-file accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif"><small>MP4, WebM, MOV, JPG, PNG, WebP или GIF</small></label>' +
+      '<div class="row">' +
+        '<div><label>Сколько секунд показывать</label><input type="number" data-secs min="2" max="30" value="' + (c.seconds || 5) + '"></div>' +
+        '<div><label>«Пропустить» через (с)</label><input type="number" data-skip min="0" max="30" value="' + (c.skipAfter == null ? 3 : c.skipAfter) + '"></div>' +
+      '</div>' +
+      '<label class="check"><input type="checkbox" data-skippable ' + (c.skippable !== false ? 'checked' : '') + '> кнопка «Пропустить»</label>' +
+      '<label>Ссылка (необязательно)</label><input type="url" data-link value="' + String(c.link || '').replace(/"/g, '&quot;') + '" placeholder="https://…">' +
+      '<div class="row"><button class="go" type="button" data-act="publish">Загрузить и включить</button>' +
+      '<button type="button" data-act="params">Сохранить параметры</button></div>' +
+      '<p class="msg" data-msg hidden></p>' +
+    '</section>';
+  }
+  function render(cfg) {
+    var d = splitCfg(cfg), ed = $('ads-editor');
+    ed.innerHTML = cardHtml('phone', normalize(d.phone)) + cardHtml('desktop', normalize(d.desktop));
+    ed.hidden = false; $('ads-hint').hidden = true;
+    $('ads-json').textContent = JSON.stringify({ phone: normalize(d.phone), desktop: normalize(d.desktop) }, null, 2);
+  }
+  function readAsDataURL(file) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(file);
+    });
+  }
+  function extOf(file) {
+    var m = /\.([a-z0-9]+)$/i.exec(file.name || ''); if (m) return m[1].toLowerCase();
+    var t = (file.type || '').split('/')[1] || 'bin'; return t === 'quicktime' ? 'mov' : t;
+  }
+  function upload(file, k) {
+    if (file.size > FILE_MAX) return Promise.reject(new Error('Файл больше 25 МБ.'));
+    var name = 'ads/' + k + '-' + Date.now() + '.' + extOf(file);
+    return readAsDataURL(file).then(function (data) {
+      return gh('/contents/' + name, { method: 'PUT', body: { message: 'Объявление: ' + name, content: String(data).split(',')[1], branch: BRANCH } })
+        .then(function () { return SITE + name; });
+    });
+  }
+  function loadConfig() {
+    if (!token()) return Promise.resolve(null);
+    return gh('/contents/banner.json?ref=' + BRANCH).then(function (j) {
+      return { cfg: JSON.parse(unb64(j.content)), sha: j.sha };
+    });
+  }
+  function saveConfig(cfg) {
+    var text = JSON.stringify(cfg, null, 2) + '\n';
+    return gh('/contents/banner.json?ref=' + BRANCH).then(function (j) {
+      return gh('/contents/banner.json', { method: 'PUT', body: { message: 'Объявления: обновление', content: b64(text), sha: j.sha, branch: BRANCH } });
+    });
+  }
+  function cardCfg(card) {
+    return {
+      seconds: Math.max(2, Math.min(30, +card.querySelector('[data-secs]').value || 5)),
+      skipAfter: Math.max(0, Math.min(30, +card.querySelector('[data-skip]').value || 0)),
+      skippable: card.querySelector('[data-skippable]').checked,
+      link: card.querySelector('[data-link]').value.trim()
+    };
+  }
+  function withCard(k, c) {
+    var d = splitCfg(current); d[k] = c; current = { phone: normalize(d.phone), desktop: normalize(d.desktop) };
+    return current;
+  }
+  var current = { phone: normalize(), desktop: normalize() };
+
+  function adsStart() {
+    if (!token()) {
+      $('ads-editor').hidden = true; $('ads-hint').hidden = false;
+      fetch('../banner.json', { cache: 'no-store' }).then(function (r) { return r.text(); })
+        .then(function (t) { try { $('ads-json').textContent = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { $('ads-json').textContent = t; } })
+        .catch(function () { $('ads-json').textContent = 'banner.json не читается.'; });
+      return;
+    }
+    $('ads-hint').hidden = true;
+    loadConfig().then(function (r) {
+      current = splitCfg(r.cfg); current = { phone: normalize(current.phone), desktop: normalize(current.desktop) };
+      render(current);
+    }).catch(function (e) {
+      $('ads-editor').hidden = true; $('ads-hint').hidden = false;
+      say('Не удалось прочитать banner.json: ' + (e && e.message || e), true);
+    });
+  }
+
+  $('ads-editor').addEventListener('change', function (ev) {
+    var inp = ev.target.closest('[data-file]'); if (!inp) return;
+    var card = inp.closest('[data-dev]'), f = inp.files && inp.files[0]; if (!f) return;
+    if (f.size > FILE_MAX) { msg(card, 'Файл больше 25 МБ.', true); inp.value = ''; return; }
+    var url = URL.createObjectURL(f);
+    var isVideo = /^video\//.test(f.type);
+    card.querySelector('.preview').innerHTML = isVideo
+      ? '<video controls muted autoplay src="' + url + '"></video>'
+      : '<img class="pv" src="' + url + '" alt="">';
+    msg(card, 'Файл выбран. Нажмите «Загрузить и включить».');
+  });
+
+  $('ads-editor').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-act]'); if (!btn) return;
+    var card = btn.closest('[data-dev]'), k = card.getAttribute('data-dev');
+    var act = btn.getAttribute('data-act');
+    var f = card.querySelector('[data-file]').files[0] || null;
+    var c = Object.assign(withCard(k, current[k]), cardCfg(card));
+    btn.disabled = true;
+    var done = function () { btn.disabled = false; };
+    if (act === 'toggle') {
+      c.on = !c.on;
+      if (c.on && !(c.video || c.image) && !f) { msg(card, 'Сначала выберите файл.', true); done(); return; }
+      var chain = f ? upload(f, k).then(function (u) { if (/^video\//.test(f.type)) c.video = u, c.image = ''; else c.image = u, c.video = ''; return u; }) : Promise.resolve();
+      chain.then(function () { return saveConfig(withCard(k, c)); }).then(function () { msg(card, 'Сохранено. GitHub Pages обновится за 1–3 минуты.', false); adsStart(); }).catch(function (e) { msg(card, 'Ошибка: ' + (e && e.message || e), true); }).then(done);
+      return;
+    }
+    if (act === 'params') {
+      if (f) { msg(card, 'Файл выбран — нажмите «Загрузить и включить», чтобы его опубликовать.', true); done(); return; }
+      if (!(c.video || c.image)) { msg(card, 'Сначала загрузите файл.', true); done(); return; }
+      saveConfig(withCard(k, c)).then(function () { msg(card, 'Параметры сохранены. GitHub Pages обновится за 1–3 минуты.', false); adsStart(); }).catch(function (e) { msg(card, 'Ошибка: ' + (e && e.message || e), true); }).then(done);
+      return;
+    }
+    if (act === 'publish') {
+      if (!f && !(c.video || c.image)) { msg(card, 'Сначала выберите файл.', true); done(); return; }
+      var up = f ? upload(f, k).then(function (u) { if (/^video\//.test(f.type)) c.video = u, c.image = ''; else c.image = u, c.video = ''; return u; }) : Promise.resolve();
+      up.then(function () { c.on = true; return saveConfig(withCard(k, c)); })
+        .then(function () { msg(card, 'Загружено и включено. GitHub Pages обновится за 1–3 минуты.', false); adsStart(); })
+        .catch(function (e) { msg(card, 'Ошибка: ' + (e && e.message || e), true); }).then(done);
+    }
+  });
+
+  $('gh-save').onclick = function () {
+    var t = $('gh-token').value.trim();
+    if (!t) { say('Вставьте токен.', true); return; }
+    setToken(t); $('gh-token').value = '';
+    say('Токен сохранён. Проверяю доступ…', false);
+    gh('').then(function () { say('Доступ к ' + REPO + ' есть. Можно менять объявления.', false); adsStart(); })
+      .catch(function (e) { say('Токен сохранён, но GitHub не пустил: ' + (e && e.message || e), true); });
+  };
+  $('gh-check').onclick = function () {
+    say('Проверяю…', false);
+    gh('').then(function () { say('Доступ к ' + REPO + ' есть.', false); })
+      .catch(function (e) { say('Нет доступа: ' + (e && e.message || e), true); });
+  };
+  $('gh-forget').onclick = function () {
+    setToken(''); say('Токен удалён из этого браузера.', false); $('ads-editor').hidden = true; $('ads-hint').hidden = false; adsStart();
+  };
 
   // ---- start on the tab that was open last time
   var last = 'stats'; try { last = localStorage.getItem('r2fel-admin-tab') || 'stats'; } catch (e) {}
