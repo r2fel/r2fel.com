@@ -465,6 +465,23 @@
   .note.ok { border-color: var(--green-line); }
   .note.ok h3 { color: var(--green); }
 
+
+  /* Bottom test banner */
+  .test-banner { margin:0; padding:0 0 34px; }
+  .test-banner-card { display:flex; align-items:center; gap:18px; padding:14px 16px; border:1px solid var(--amber-dim); border-radius:var(--radius-m); background:var(--panel); color:var(--text); text-decoration:none; transition:border-color .15s, background .15s; }
+  .test-banner-card:hover { border-color:var(--amber); background:var(--panel-raised); }
+  .test-banner-card img { width:150px; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--line); flex:none; }
+  .test-banner-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .test-banner-kicker { font-family:var(--font-label); font-weight:700; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); }
+  .test-banner-title { font-family:var(--font-cond); font-weight:700; font-size:clamp(22px,3vw,30px); line-height:1.05; }
+  .test-banner-sub { color:var(--text-dim); font-size:14px; }
+  .test-banner-arrow { margin-left:auto; color:var(--amber); font-size:30px; line-height:1; flex:none; }
+  @media (max-width:560px) {
+    .test-banner-card { align-items:flex-start; gap:12px; padding:12px; }
+    .test-banner-card img { width:110px; height:55px; }
+    .test-banner-arrow { display:none; }
+  }
+
   footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 28px 0 40px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
   footer p { margin: 0; font-size: 14px; color: var(--text-dim); }
@@ -1014,6 +1031,20 @@
     <p class="seventy3">73!</p>
   </div>
 </footer>
+
+<section class="test-banner" aria-label="Тест NanoVNA и RigExpert">
+  <div class="wrap">
+    <a class="test-banner-card" href="https://r2fel.com/test/nanovna/" target="_blank" rel="noopener">
+      <img src="test/nanovna/banner.jpg" width="600" height="300" loading="lazy" alt="NanoVNA и RigExpert">
+      <span class="test-banner-copy">
+        <span class="test-banner-kicker"><span class="en">Test</span><span class="ru">Тест</span></span>
+        <span class="test-banner-title">NanoVNA vs RigExpert</span>
+        <span class="test-banner-sub"><span class="en">Comparison photos on one antenna</span><span class="ru">Фото сравнения на одной антенне</span></span>
+      </span>
+      <span class="test-banner-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
 
 <dialog class="inst" id="inst" aria-labelledby="inst-h">
   <div data-os="apk">
