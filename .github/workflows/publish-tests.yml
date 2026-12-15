@@ -1,0 +1,38 @@
+name: Publish test pages
+
+on:
+  push:
+    branches: [tests]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tests branch
+        uses: actions/checkout@v4
+        with:
+          ref: tests
+          path: src
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Copy test pages to main/test
+        run: |
+          mkdir -p site/test
+          rsync -a --delete --exclude '.DS_Store' src/test/ site/test/
+      - name: Commit and push
+        run: |
+          cd site
+          git config user.name "R2FEL publish"
+          git config user.email "r2fel@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add test
+            git commit -m "Тесты: обновление из ветки tests"
+            git push origin main
+          fi
