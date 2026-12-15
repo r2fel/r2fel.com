@@ -4,140 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>NanoVNA с новой прошивкой и RigExpert — сравнение на одной антенне</title>
-<meta name="description" content="20 м, одна антенна. RigExpert на 14.195 МГц, NanoVNA на 14.203 МГц: КСВ 1.52 у обоих, но лучший КСВ и импеданс отличаются. Фото экранов.">
-<link rel="canonical" href="https://r2fel.com/test/nanovna/">
+<title>Сравнение NanoVNA и RigExpert</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="NanoVNA и RigExpert — сравнение на одной антенне">
-<meta property="og:description" content="20 м, КСВ 1.52 у обоих, но лучший КСВ и импеданс отличаются. Фото экранов приборов.">
+<meta property="og:title" content="Сравнение NanoVNA и RigExpert">
+<meta property="og:description" content="20 м и 2 м.">
 <meta property="og:image" content="https://r2fel.com/test/nanovna/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://r2fel.com/test/nanovna/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NanoVNA и RigExpert — сравнение на одной антенне">
-<meta name="twitter:description" content="20 м, КСВ 1.52 у обоих, но лучший КСВ и импеданс отличаются. Фото экранов.">
+<meta name="twitter:title" content="Сравнение NanoVNA и RigExpert">
 <meta name="twitter:image" content="https://r2fel.com/test/nanovna/og.jpg">
 <style>
   :root { --bg:#171612; --card:#24221d; --line:#443f37; --fg:#ede8dd; --muted:#a69e90; --accent:#e8a23d; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
-  main { max-width:1080px; margin:0 auto; padding:34px 18px 64px; }
-  .brand { color:var(--accent); font-weight:800; letter-spacing:.08em; text-decoration:none; }
-  h1 { font-size:clamp(27px,4vw,43px); line-height:1.12; margin:16px 0 8px; }
-  .sub { color:var(--muted); margin:0 0 22px; font-size:17px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:0 0 18px; }
-  .lead { border-left:4px solid var(--accent); }
-  .lead p { margin:7px 0; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
-  .chip { background:#171612; border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:14px; color:var(--muted); }
-  .chip b { color:var(--fg); }
-  h2 { font-size:19px; margin:30px 0 12px; }
-  .table-wrap { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  th, td { padding:10px 12px; border-bottom:1px solid #35312a; vertical-align:top; text-align:left; font-size:14.5px; }
-  th { color:var(--muted); font-weight:600; background:#1d1b17; }
-  tr:last-child td { border-bottom:0; }
-  td:first-child { color:var(--muted); white-space:nowrap; }
-  .num { white-space:nowrap; }
-  .photos { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
-  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-  figure a { display:block; background:#11100d; }
-  figure img { display:block; width:100%; height:auto; }
-  figcaption { padding:12px 14px 14px; color:var(--muted); font-size:14px; line-height:1.45; }
-  figcaption b { color:var(--fg); }
-  .more { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; align-items:start; }
-  .note { color:var(--muted); font-size:14px; }
-  .tag { display:inline-block; color:var(--accent); font-weight:700; letter-spacing:.04em; font-size:13px; margin-bottom:3px; }
-  footer { color:var(--muted); font-size:14px; border-top:1px solid var(--line); margin-top:32px; padding-top:16px; }
-  footer a { color:var(--accent); }
-  @media (max-width:760px) {
-    .photos, .more { grid-template-columns:1fr; }
-    th, td { padding:9px 10px; }
-    td:first-child { white-space:normal; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:32px 18px 60px; }
+  h1 { font-size:clamp(27px,4vw,42px); line-height:1.15; margin:0 0 26px; }
+  h2 { font-size:24px; margin:30px 0 14px; color:var(--accent); }
+  h3 { font-size:18px; margin:0 0 10px; color:var(--muted); font-weight:600; }
+  .device { margin:0 0 26px; }
+  .shots { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .shots a { display:block; background:#11100d; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .shots img { display:block; width:100%; height:auto; }
+  @media (max-width:700px) {
+    .shots { gap:10px; }
+    h2 { margin-top:24px; }
   }
 </style>
 </head>
 <body>
 <main>
-  <a class="brand" href="https://r2fel.com/">R2FEL</a>
-  <h1>NanoVNA с новой прошивкой и RigExpert: сравнение на одной антенне</h1>
-  <p class="sub">20 м · одна и та же антенна · RigExpert 14.195 МГц · NanoVNA 14.203 МГц (TUNE 14.200 МГц)</p>
+  <h1>Сравнение NanoVNA и RigExpert</h1>
 
-  <div class="card lead">
-    <p><b>КСВ на выбранной частоте совпал: 1.52 у обоих.</b> Return loss тоже 13.7 дБ.</p>
-    <p>А вот <b>лучший КСВ и импеданс отличаются</b>: RigExpert показывает 1.18 на 14.655 МГц и R = 50.2 Ом, NanoVNA — 1.36 на 14.521 МГц и R = 41.8 Ом.</p>
-    <div class="chips">
-      <span class="chip">КСВ: <b>1.52 / 1.52</b></span>
-      <span class="chip">Return loss: <b>13.7 / 13.7 дБ</b></span>
-      <span class="chip">Лучший КСВ: <b>1.18 / 1.36</b></span>
-      <span class="chip">R: <b>50.2 / 41.8 Ом</b></span>
+  <section>
+    <h2>20 м</h2>
+    <div class="device">
+      <h3>NanoVNA</h3>
+      <div class="shots">
+        <a href="nanovna-20m-1.jpg" target="_blank" rel="noopener"><img src="nanovna-20m-1.jpg" alt="NanoVNA, 20 м, фото 1" width="1134" height="1512" decoding="async"></a>
+        <a href="nanovna-20m-2.jpg" target="_blank" rel="noopener"><img src="nanovna-20m-2.jpg" alt="NanoVNA, 20 м, фото 2" width="1134" height="1512" decoding="async"></a>
+      </div>
     </div>
-    <p class="note">Это снимки экранов, а не лабораторный протокол. Частоты отличаются на 5–8 кГц; калибровка и точка подключения не проверялись. Причину расхождения по этим фото установить нельзя — сравнение показывает сами показания.</p>
-  </div>
+    <div class="device">
+      <h3>RigExpert</h3>
+      <div class="shots">
+        <a href="rigexpert-20m-1.jpg" target="_blank" rel="noopener"><img src="rigexpert-20m-1.jpg" alt="RigExpert, 20 м, фото 1" width="1134" height="1512" decoding="async"></a>
+        <a href="rigexpert-20m-2.jpg" target="_blank" rel="noopener"><img src="rigexpert-20m-2.jpg" alt="RigExpert, 20 м, фото 2" width="1134" height="1512" decoding="async"></a>
+      </div>
+    </div>
+  </section>
 
-  <h2>Ключевые экраны</h2>
-  <div class="photos">
-    <figure>
-      <a href="rigexpert-swr.jpg" target="_blank" rel="noopener">
-        <img src="rigexpert-swr.jpg" alt="RigExpert: КСВ 1.52 на частоте 14.195 МГц" width="1134" height="1512" decoding="async">
-      </a>
-      <figcaption><span class="tag">RigExpert</span><br><b>КСВ 1.52</b> на 14.195 МГц.</figcaption>
-    </figure>
-    <figure>
-      <a href="nanovna-antenna-check.jpg" target="_blank" rel="noopener">
-        <img src="nanovna-antenna-check.jpg" alt="NanoVNA: ANTENNA CHECK, КСВ 1.52 на цели 14.203 МГц, лучший 1.36 на 14.521 МГц" width="1134" height="1512" decoding="async">
-      </a>
-      <figcaption><span class="tag">NanoVNA</span><br><b>ANTENNA CHECK:</b> цель 14.203 МГц, КСВ 1.52; лучший 1.36 на 14.521 МГц.</figcaption>
-    </figure>
-  </div>
-
-  <h2>Цифры с экранов</h2>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>Параметр</th><th>RigExpert</th><th>NanoVNA (новая прошивка)</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Частота</td><td class="num">14.195 МГц</td><td>цель 14.203 МГц; TUNE 14.200 МГц</td></tr>
-        <tr><td>КСВ</td><td class="num">1.52</td><td class="num">1.52</td></tr>
-        <tr><td>Return loss</td><td class="num">13.7 дБ</td><td class="num">13.7 дБ (на TUNE 14.200 МГц)</td></tr>
-        <tr><td>Импеданс</td><td class="num">54.5 (50.2 − j21.1) Ω</td><td>41.8 − j17.5 Ω (цель 14.203 МГц);<br>42.3 − j17.8 Ω (14.200 МГц)</td></tr>
-        <tr><td>Ёмкость</td><td class="num">532 пФ</td><td class="num">628 пФ (14.200 МГц)</td></tr>
-        <tr><td>Лучший КСВ</td><td class="num">1.18 на 14.655 МГц</td><td class="num">1.36 на 14.521 МГц</td></tr>
-        <tr><td>Импеданс в лучшей точке</td><td class="num">42.7 − j1.7 Ω</td><td>на снимке не показан</td></tr>
-        <tr><td>Полоса 2:1</td><td>—</td><td class="num">&gt;700 кГц</td></tr>
-        <tr><td>Края диапазона 20 м</td><td>—</td><td class="num">1.73 / 1.43</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2>Остальные экраны</h2>
-  <div class="more">
-    <figure>
-      <a href="rigexpert-swr-graph.jpg" target="_blank" rel="noopener">
-        <img src="rigexpert-swr-graph.jpg" alt="RigExpert: график КСВ, минимум 1.18 на 14.655 МГц" width="1134" height="1512" loading="lazy" decoding="async">
-      </a>
-      <figcaption><span class="tag">RigExpert</span><br>График КСВ: минимум <b>1.18 на 14.655 МГц</b>.</figcaption>
-    </figure>
-    <figure>
-      <a href="rigexpert-rx.jpg" target="_blank" rel="noopener">
-        <img src="rigexpert-rx.jpg" alt="RigExpert: R,X, Z 54.5 Ом, 50.2 − j21.1, ёмкость 532 пФ" width="1134" height="1512" loading="lazy" decoding="async">
-      </a>
-      <figcaption><span class="tag">RigExpert</span><br>R,X: <b>Z = 50.2 − j21.1 Ω</b>, C = 532 пФ.</figcaption>
-    </figure>
-    <figure>
-      <a href="nanovna-tune.jpg" target="_blank" rel="noopener">
-        <img src="nanovna-tune.jpg" alt="NanoVNA TUNE: 14.200 МГц, КСВ 1.52, импеданс 42.3 − j17.8 Ом, ёмкость 628 пФ" width="1134" height="1512" loading="lazy" decoding="async">
-      </a>
-      <figcaption><span class="tag">NanoVNA</span><br>TUNE 14.200 МГц: <b>Z = 42.3 − j17.8 Ω</b>, C = 628 пФ, RL 13.7 дБ.</figcaption>
-    </figure>
-  </div>
-
-  <footer>
-    Фото экранов приборов, 15.12.2026. Нажмите на снимок, чтобы открыть его в полном размере.<br>
-    <a href="https://r2fel.com/">r2fel.com</a>
-  </footer>
+  <section>
+    <h2>2 м</h2>
+    <div class="device">
+      <h3>NanoVNA</h3>
+      <div class="shots">
+        <a href="nanovna-2m-1.jpg" target="_blank" rel="noopener"><img src="nanovna-2m-1.jpg" alt="NanoVNA, 2 м, фото 1" width="1134" height="1512" decoding="async"></a>
+        <a href="nanovna-2m-2.jpg" target="_blank" rel="noopener"><img src="nanovna-2m-2.jpg" alt="NanoVNA, 2 м, фото 2" width="1134" height="1512" decoding="async"></a>
+      </div>
+    </div>
+    <div class="device">
+      <h3>RigExpert</h3>
+      <div class="shots">
+        <a href="rigexpert-2m-1.jpg" target="_blank" rel="noopener"><img src="rigexpert-2m-1.jpg" alt="RigExpert, 2 м, фото 1" width="1134" height="1512" decoding="async"></a>
+        <a href="rigexpert-2m-2.jpg" target="_blank" rel="noopener"><img src="rigexpert-2m-2.jpg" alt="RigExpert, 2 м, фото 2" width="1134" height="1512" decoding="async"></a>
+      </div>
+    </div>
+  </section>
 </main>
 </body>
 </html>
